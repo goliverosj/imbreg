@@ -32,9 +32,9 @@ from imbreg import (
 # CONFIGURATION
 # ══════════════════════════════════════════════════════════════════════════════
 
-DATASET_NAME = "abalone.dat"           # Dataset to visualize
+DATASET_NAME = "ser.dat"           # Dataset to visualize
 DATASET_DIR  = "Datasets"              # Folder containing the dataset
-OUTPUT_DIR   = "Output/plots"          # Folder to save generated figures
+OUTPUT_DIR   = "Plots"          # Folder to save generated figures
 THR_REL      = 0.8                     # Relevance threshold
 
 # ══════════════════════════════════════════════════════════════════════════════
