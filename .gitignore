@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+.coverage
+
+# Build & Distribution
+dist/
+build/
+*.whl
+
+# Datasets (only ser.dat is tracked as sample)
+Datasets/*
+!Datasets/ser.dat
+Output/
+Results/
+Plots/
+
+# IDE
+.vscode/
+.idea/
+
+# Pytest
+.pytest_cache/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# PyPI backup
+README_PYPI.md
+
+# Private scripts
+generate_chapter4_plots.py

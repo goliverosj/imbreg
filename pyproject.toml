@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools >= 61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imbreg"
+version = "0.1.0"
+authors = [
+    { name = "Gabriel Oliveros" },
+]
+description = "A Python library for Imbalanced Regression with SMOGN, stratified CV, and utility-based metrics."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "scikit-learn",
+    "xgboost",
+    "matplotlib",
+    "seaborn",
+    "plotly",
+]
+
+[tool.setuptools.packages.find]
+include = ["imbreg*"]
+
+[project.urls]
+Homepage = "https://github.com/goliverosj/imbreg"
+Issues = "https://github.com/goliverosj/imbreg/issues"

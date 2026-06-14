@@ -1,0 +1,9 @@
+prune examples
+prune tests
+prune Datasets
+prune Output
+prune Results
+prune Plots
+exclude test.csv
+exclude relevant_pct_all_datasets.txt
+exclude generate_chapter4_plots.py
