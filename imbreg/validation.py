@@ -269,7 +269,11 @@ def evaluate_folds(output_dir, dataset, model_type='rf', n_reps=1, n_folds=10,
             # We must consistently fetch the unaltered baseline dataset to establish true relevance rules.
             tra_path_orig, _ = get_fold_paths(output_dir, dataset, rep, fold, curr_use_imputation, use_smogn=False)
             df_train_orig = read_dataset(tra_path_orig)
-            y_train_orig = df_train_orig.iloc[:, -1].to_numpy().astype(float)
+            
+            # CORRECCIÓN: pd.get_dummies desplaza la variable 'y' y añade las variables ficticias al final.
+            # No podemos usar iloc[:, -1] asumiendo que siempre es la última.
+            y_col_orig = target_col if target_col in df_train_orig.columns else df_train_orig.columns[-1]
+            y_train_orig = df_train_orig[y_col_orig].to_numpy().astype(float)
             
             phi_ctrl = phi_control(y_train_orig, method=phi_method)
             

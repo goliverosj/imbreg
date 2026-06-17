@@ -61,6 +61,11 @@ def main():
         return
         
     res_path.mkdir(exist_ok=True)
+    
+    # Delete old global summary so it overwrites per run instead of appending forever
+    global_csv = res_path / "global_summary.csv"
+    if global_csv.exists():
+        global_csv.unlink()
 
     print("======================================================")
     print(" STARTING PREDICTIVE MODELS EXPERIMENT")

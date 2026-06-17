@@ -108,7 +108,7 @@ def find_interval(xt, n, x):
     return n
 
 def benefcost_lin(y, ypred, ypred_phi, bumpI):
-    i = 1
+    i = 0
     if bumpI.n > 1:
         i = find_interval(bumpI.bleft, bumpI.n, y)
         if i > 0:
@@ -129,7 +129,7 @@ def benefcost_lin(y, ypred, ypred_phi, bumpI):
         if i > 0 and np.isfinite(bumpI.bmax[i - 1]):
             lossA = np.abs(y - bumpI.bmax[i - 1])
     else:
-        if i + 1 < bumpI.n and np.isfinite(bumpI.bmax[i + 1]):
+        if (i + 1) < bumpI.n and np.isfinite(bumpI.bmax[i + 1]):
             lossA = np.abs(y - bumpI.bmax[i + 1])
 
     lc = lossA if lossA < bumpI.bloss[i] else bumpI.bloss[i]
@@ -218,8 +218,14 @@ def utility_f1_score(y_true, y_pred, phi_ctrl, thr_rel=0.8, beta=1.0, use_util=T
 
     x_pts, y_pts, m_pts = _get_hermite_spline_points(phi_ctrl)
     
+    # Calculate default tloss based on Cherkassky and Ma, 2002 (matching UBA's default loss.control)
+    tau = 3.0
+    mean_y = np.mean(y_true)
+    tL = np.abs(mean_y - y_true)
+    tloss = tau * np.std(tL, ddof=1) * np.sqrt(np.log(n) / n)
+    
     # Generate Bumps (cost/benefit topological surfaces) for current Relevance Control
-    bumpI = bumps_set(x_pts, y_pts, m_pts, loss_args=0.0)
+    bumpI = bumps_set(x_pts, y_pts, m_pts, loss_args=tloss)
 
     phi_true = phi(y_true, phi_ctrl)
     phi_pred = phi(y_pred, phi_ctrl)

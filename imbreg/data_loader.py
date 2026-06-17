@@ -58,10 +58,11 @@ def read_dataset(name, location="", infer_categoricals=True, max_levels=5, max_d
 
     if is_csv:
         raw = pd.read_csv(path, na_values=["?", "NA"], skipinitialspace=True)
-        # Rename target column (assume last column is target)
-        cols = list(raw.columns)
-        cols[-1] = "y"
-        raw.columns = cols
+        # Rename target column (assume last column is target) ONLY if 'y' not present
+        if "y" not in raw.columns:
+            cols = list(raw.columns)
+            cols[-1] = "y"
+            raw.columns = cols
     else:
         with open(path, "r", encoding="utf-8", errors="replace") as fh:
             lines = fh.readlines()
