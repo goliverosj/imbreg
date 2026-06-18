@@ -291,7 +291,7 @@ def cv_partitions(
                   <base>-imp-<rep>X-<fold>tra.<ext>       (with imputation)
     """
     from .data_loader import read_dataset, write_dataset, impute_train, impute_test, encode_categoricals
-    from .resampling import safe_dibs_regress
+    from .resampling import safe_smogn_regress
 
     rng = np.random.default_rng(seed)
 
@@ -398,7 +398,7 @@ def cv_partitions(
                 log_file = str(out_root / "error_log.txt")
 
                 # Build phi_ctrl from THIS fold's training set
-                # and convert categoricals to integer codes before calling DIBS
+                # and convert categoricals to integer codes before calling SMOGN
                 from .utils import (
                     decimal_map_from_reference,
                     range_map_from_reference,
@@ -410,7 +410,7 @@ def cv_partitions(
                 dec_map_s    = decimal_map_from_reference(train_num, max_decimals_cap=max_decimals_cap)
                 range_map_s  = range_map_from_reference(train_num)
 
-                result = safe_dibs_regress(
+                result = safe_smogn_regress(
                     df=train_num,
                     target_col="y",
                     phi_ctrl=phi_ctrl_fold,

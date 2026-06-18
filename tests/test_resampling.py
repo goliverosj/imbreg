@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from imbreg.stratification import phi_control
-from imbreg.resampling import dibs_regress, safe_dibs_regress
+from imbreg.resampling import smogn_regress, safe_smogn_regress
 
 @pytest.fixture
 def dummy_imbalanced_data():
@@ -19,24 +19,24 @@ def dummy_imbalanced_data():
     df = pd.DataFrame({"f1": f1, "f2": f2, "y": y})
     return df
 
-def test_safe_dibs_regress(dummy_imbalanced_data):
+def test_safe_smogn_regress(dummy_imbalanced_data):
     df = dummy_imbalanced_data
     
     pc = phi_control(df["y"], method="extremes")
     
-    # Run safe_dibs_regress
-    df_res = safe_dibs_regress(df, "y", pc, thr_rel=0.8)
+    # Run safe_smogn_regress
+    df_res = safe_smogn_regress(df, "y", pc, thr_rel=0.8)
     
     assert isinstance(df_res, pd.DataFrame)
     assert len(df_res) > 0 
     assert "y" in df_res.columns
     
-def test_dibs_regress_core(dummy_imbalanced_data):
+def test_smogn_regress_core(dummy_imbalanced_data):
     df = dummy_imbalanced_data
     
     # Lower thr_rel so the rare cases are caught properly
     # Check if the core engine runs without crashing
-    df_res = dibs_regress(
+    df_res = smogn_regress(
         df=df, 
         target_col="y", 
         method="extremes", 
@@ -46,5 +46,5 @@ def test_dibs_regress_core(dummy_imbalanced_data):
     
     assert isinstance(df_res, pd.DataFrame)
     assert "y" in df_res.columns
-    # Due to SMOTE/DIBS upsampling, resulting df is usually larger
+    # Due to SMOTE/SMOGN upsampling, resulting df is usually larger
     assert len(df_res) > 0

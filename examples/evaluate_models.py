@@ -115,7 +115,7 @@ def main():
                 **model_kwargs
             )
 
-            # 2. Execute DIBS/SMOGN Case
+            # 2. Execute SMOGN Case
             print("\n--- OVERSAMPLING CASE (SMOGN) ---")
             res_smogn = evaluate_folds(
                 output_dir=out_path,

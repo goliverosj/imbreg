@@ -8,7 +8,7 @@ Phi relevance
     phi           - evaluate relevance for target values
 
 Resampling
-    dibs_regress  - DIBS strategy resampling (SmoteR + GaussNoise)
+    smogn_regress  - SMOGN strategy resampling (SmoteR + GaussNoise)
 
 Stratification / CV
     cv_partitions - repeated K-fold CV with optional SMOGN + imputation
@@ -22,7 +22,7 @@ Data I/O
 """
 
 from .stratification import phi_control, phi, cv_partitions, make_folds
-from .resampling import dibs_regress, safe_dibs_regress
+from .resampling import smogn_regress, safe_smogn_regress
 from .data_loader import (
     read_dataset,
     write_dataset,
@@ -48,8 +48,8 @@ __all__ = [
     "phi_control",
     "phi",
     # Resampling
-    "dibs_regress",
-    "safe_dibs_regress",
+    "smogn_regress",
+    "safe_smogn_regress",
     # CV partitioning
     "cv_partitions",
     "make_folds",

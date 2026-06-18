@@ -4,7 +4,7 @@ quickstart.py – Minimal usage example for imbreg.
 Shows how to:
   1. Load a dataset
   2. Compute the relevance function phi(y)
-  3. Apply DIBS resampling
+  3. Apply SMOGN resampling
   4. Evaluate predictions with utility F1 and SERA
 
 No external files needed – creates synthetic data on the fly.
@@ -21,7 +21,7 @@ if str(SCRIPT_DIR.parent) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR.parent))
 
 from imbreg import (
-    phi_control, phi, dibs_regress,
+    phi_control, phi, smogn_regress,
     utility_f1_score, sera_score
 )
 
@@ -52,10 +52,10 @@ n_rare = int(np.sum(relevance >= 0.8))
 print(f"Rare cases (phi >= 0.8): {n_rare} ({n_rare/len(df)*100:.1f}%)")
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 3. Apply DIBS resampling (SmoteR + GaussNoise)
+# 3. Apply SMOGN resampling (SmoteR + GaussNoise)
 # ══════════════════════════════════════════════════════════════════════════════
 
-df_resampled = dibs_regress(
+df_resampled = smogn_regress(
     df, target_col="y", phi_ctrl=phi_ctrl,
     thr_rel=0.8, k=5, seed=42
 )

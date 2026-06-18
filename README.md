@@ -11,7 +11,7 @@
 
 ## Key Features
 
-- **SMOGN Resampling (DIBS):** Generates synthetic examples for extreme minority values in continuous domains using the DIBS strategy (a combination of SmoteR interpolation and GaussNoise perturbation).
+- **SMOGN Resampling:** Generates synthetic examples for extreme minority values in continuous domains using the SMOGN strategy (a combination of SmoteR interpolation and GaussNoise perturbation).
 - **Stratified Partitioning:** Implements purely stratified cross-validation (CV) algorithms to ensure that extreme values are evenly distributed across folds.
 - **Robust Data Imputation:** Native integration with iterative algorithms (Scikit-Learn IterativeImputer) that prevents data leakage between training and test partitions.
 - **Advanced Utility-based Metrics:** Precise calculation of specialized metrics for imbalanced regression:
@@ -115,7 +115,7 @@ imbreg/
 ├── metrics.py        # Mathematical evaluation functions (Utility F1, SERA, Bumps)
 ├── models.py         # Training and prediction wrappers (RF, ET, XGBoost)
 ├── plots.py          # Advanced visualizations (Histograms, Scatters, Prediction Error)
-├── resampling.py     # Core engine for the DIBS strategy (SMOGN for regression)
+├── resampling.py     # Core engine for the SMOGN strategy (SmoteR + GaussNoise)
 ├── stratification.py # Phi function (relevance) and K-Folds generators
 ├── utils.py          # Math operations, distance metrics, and internal helpers
 └── validation.py     # Cross-validation evaluation pipeline and result export

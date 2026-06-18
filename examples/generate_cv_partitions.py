@@ -67,7 +67,7 @@ seed  = 3       # global random seed (passed to cv_partitions)
 times = 6       # CV repetitions
 nfold = 5       # folds per CV run
 strat = True    # True = stratified folds; False = random folds
-SMOGN  = True   # generate DIBS/SMOGN-resampled training sets
+SMOGN  = True   # generate SMOGN-resampled training sets
 impute = True   # generate imputed (sklearn) train + test sets
 infer_cat = True # auto-infer categoricals if unique numeric values <= max_levels
 max_levels = 5   # maximum unique numeric values to auto-infer as categories
@@ -78,8 +78,8 @@ out_dir     = "Output"        # CV partition output folder
 out_prefix  = "relevant_pct"  # base name for the percentages txt
 
 phi_thr = 0.8   # relevance threshold for counting "rare" cases
-thr_rel = 0.8   # same threshold passed to cv_partitions / DIBS
-pert    = 0.01  # GaussNoise perturbation magnitude for DIBS
+thr_rel = 0.8   # same threshold passed to cv_partitions / SMOGN
+pert    = 0.01  # GaussNoise perturbation magnitude for SMOGN
 
 # ══════════════════════════════════════════════════════════════════════════════
 

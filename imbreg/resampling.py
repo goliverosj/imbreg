@@ -1,7 +1,7 @@
 """
-resampling.py - DIBS strategy for imbalanced regression (DIBSRegress translation).
+resampling.py - SMOGN strategy for imbalanced regression
 
-DIBS (Distance-based Imbalanced Binary Strategy) selects between:
+SMOGN (Synthetic Minority Over-sampling Technique for Regression with Gaussian Noise) selects between:
   - SmoteR  (interpolation) when two examples are close to each other
   - GaussNoise (Gaussian perturbation) when they are far apart
 """
@@ -16,7 +16,7 @@ from .utils import compute_distances, compute_neighbours
 
 # ── Public entry point ────────────────────────────────────────────────────────
 
-def dibs_regress(
+def smogn_regress(
     df,
     target_col="y",
     method="extremes",
@@ -32,7 +32,7 @@ def dibs_regress(
     phi_ctrl=None,
     seed=None,
 ):
-    """DIBS resampling for imbalanced regression.
+    """SMOGN resampling for imbalanced regression.
 
     Parameters
     ----------
@@ -148,7 +148,7 @@ def dibs_regress(
             new_frames.append(bump_data)
 
         elif cp > 1.0:
-            new_exs = _dibs_regress_exs(
+            new_exs = _smogn_regress_exs(
                 orig=dat,
                 ind=row_idx,
                 tgt_col=target_col,
@@ -179,8 +179,8 @@ def dibs_regress(
 
 # ── Core synthetic example generator ─────────────────────────────────────────
 
-def _dibs_regress_exs(orig, ind, tgt_col, N, k, dist, p, pert, rng):
-    """Generate synthetic examples for one bump using the DIBS strategy.
+def _smogn_regress_exs(orig, ind, tgt_col, N, k, dist, p, pert, rng):
+    """Generate synthetic examples for one bump using the SMOGN strategy.
 
     Parameters
     ----------
@@ -188,7 +188,7 @@ def _dibs_regress_exs(orig, ind, tgt_col, N, k, dist, p, pert, rng):
     ind     : 0-based row indices into orig that belong to this bump.
     tgt_col : name of the target column (last column in orig after reordering).
     N       : over-sampling multiplier (C.perc[[i]]).
-    k, dist, p, pert : as in dibs_regress().
+    k, dist, p, pert : as in smogn_regress().
     rng     : numpy Generator.
 
     Returns
@@ -267,7 +267,7 @@ def _dibs_regress_exs(orig, ind, tgt_col, N, k, dist, p, pert, rng):
     # ── Oversampling loops ────────────────────────────────────────────────────
 
     def _generate_one(row_i, dest_idx, use_pert_override=None):
-        """Fill newM[dest_idx] from row_i using DIBS strategy."""
+        """Fill newM[dest_idx] from row_i using SMOGN strategy."""
         neig      = int(rng.integers(0, effective_k))   # 0-based position in kNNs[row_i]
         neigh_row = int(kNNs[row_i, neig])              # 0-based row index in T
 
@@ -363,11 +363,11 @@ def _dibs_regress_exs(orig, ind, tgt_col, N, k, dist, p, pert, rng):
 
 # ── Safe wrapper ──────────────────────────────────────────────────────────────
 
-def safe_dibs_regress(df, target_col="y", phi_ctrl=None, thr_rel=0.8, pert=0.01, log_file=None, **kwargs):
-    """Call dibs_regress() inside a try/except; return None on failure.
+def safe_smogn_regress(df, target_col="y", phi_ctrl=None, thr_rel=0.8, pert=0.01, log_file=None, **kwargs):
+    """Call smogn_regress() inside a try/except; return None on failure.
     """
     try:
-        return dibs_regress(
+        return smogn_regress(
             df,
             target_col=target_col,
             phi_ctrl=phi_ctrl,
@@ -376,7 +376,7 @@ def safe_dibs_regress(df, target_col="y", phi_ctrl=None, thr_rel=0.8, pert=0.01,
             **kwargs,
         )
     except Exception as exc:
-        msg = f"Error in dibs_regress: {exc}\n{traceback.format_exc()}"
+        msg = f"Error in smogn_regress: {exc}\n{traceback.format_exc()}"
         print(msg)
         if log_file is not None:
             with open(log_file, "a", encoding="utf-8") as fh:
