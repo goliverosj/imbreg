@@ -10,9 +10,11 @@ dist/
 build/
 *.whl
 
-# Datasets (only ser.dat is tracked as sample)
+# Datasets (only ser.dat, bos.dat, air.dat are tracked as sample)
 Datasets/*
 !Datasets/ser.dat
+!Datasets/bos.dat
+!Datasets/air.dat
 Output/
 Results/
 Plots/
