@@ -19,16 +19,16 @@ from imbreg import evaluate_predictions_from_files
 # ══════════════════════════════════════════════════════════════════════════════
 
 # 1. File containing the model predictions (1 column)
-FILE_Y_PRED = "y_pred.txt"
+FILE_Y_PRED = str(SCRIPT_DIR / "sample_data" / "y_pred.txt")
 
 # 2. File containing the actual real values (Ground Truth) for those predictions (1 column)
-FILE_Y_TRUE = "y.txt"
+FILE_Y_TRUE = str(SCRIPT_DIR / "sample_data" / "y.txt")
 
 # 3. (Optional but Recommended) File with the original/total distribution.
 # To compute the Phi relevance function correctly across a stable distribution,
 # it is common to provide the distribution of the entire dataset or the training set.
 # If set to None, Phi will be computed using only FILE_Y_TRUE.
-FILE_Y_TOTAL = "y_total_dataset.txt"
+FILE_Y_TOTAL = str(SCRIPT_DIR / "sample_data" / "y_total_dataset.txt")
 
 # Relevance threshold
 THR_REL = 0.8  
@@ -53,7 +53,14 @@ def main():
     if results:
         print("\nResults returned as a Python dictionary:")
         print(results)
-        print("\n✅ Summary successfully saved to 'external_results_metrics.txt'")
+        print("\n[OK] Summary successfully saved to 'external_results_metrics.txt'")
+        
+        # Exportar also as CSV
+        import pandas as pd
+        df_results = pd.DataFrame([results])
+        csv_path = "external_results_metrics.csv"
+        df_results.to_csv(csv_path, index=False)
+        print(f"[OK] Summary successfully exported to CSV format: '{csv_path}'")
 
 if __name__ == "__main__":
     main()
