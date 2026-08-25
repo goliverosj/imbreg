@@ -109,15 +109,17 @@ def main():
     print(f"  Saved: {out_path / 'prediction_error.png'}")
 
     # ── Summary ───────────────────────────────────────────────────────────────
-    print(f"\n✅ All 4 plots generated successfully in: {out_path}")
+    print(f"\n[OK] All 4 plots generated successfully in: {out_path}")
     print("   - target_distribution.png")
     print("   - scatter_2d.png")
     print("   - scatter_3d.html  (interactive, open in browser)")
     print("   - prediction_error.png")
 
-    # Show plots interactively (comment out if running headless)
+    # Show plots interactively if in an interactive environment
+    import matplotlib
     import matplotlib.pyplot as plt
-    plt.show()
+    if matplotlib.get_backend().lower() not in ["agg", "pdf", "svg", "ps", "template"]:
+        plt.show()
 
 
 if __name__ == "__main__":

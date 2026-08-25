@@ -23,8 +23,8 @@ from imbreg.validation import evaluate_folds, export_experiment_summaries
 OUTPUT_DIR = str(SCRIPT_DIR.parent / "Output") 
 RESULTS_DIR = str(SCRIPT_DIR.parent / "Results")
 
-# Datasets to evaluate (all folders inside OUTPUT_DIR are auto-detected)
-# If you want to force a specific set you can overwrite this line.
+# Datasets to evaluate ('all' to auto-detect all dataset folders with partitions, or list of names like ['ser', 'aba'])
+DATASETS = "all"
 
 # Parameters of the models to evaluate
 MODEL_TYPES = ["rf", "et", "xgb"]  # 'rf' = Random Forest, 'et' = Extra Trees, 'xgb' = XGBoost
@@ -52,9 +52,8 @@ def dataset_has_imputed_files(dataset_dir):
 
 
 def main():
-    base_dir = Path(__file__).resolve().parent
-    out_path = base_dir / OUTPUT_DIR
-    res_path = base_dir / RESULTS_DIR
+    out_path = Path(OUTPUT_DIR)
+    res_path = Path(RESULTS_DIR)
     
     if not out_path.exists():
         print(f"ERROR: The output folder '{out_path}' does not exist.")
@@ -71,11 +70,17 @@ def main():
     print(" STARTING PREDICTIVE MODELS EXPERIMENT")
     print("======================================================")
 
-    # Get all dataset folders inside Output_dir
-    datasets_folders = sorted([d for d in out_path.iterdir() if d.is_dir()])
+    # Get all dataset folders inside Output_dir that contain partition files
+    candidate_folders = sorted([d for d in out_path.iterdir() if d.is_dir() and any(d.glob("*tra.*"))])
+    
+    if DATASETS != "all":
+        target_names = {d.lower() for d in (DATASETS if isinstance(DATASETS, (list, tuple)) else [DATASETS])}
+        datasets_folders = [d for d in candidate_folders if d.name.lower() in target_names]
+    else:
+        datasets_folders = candidate_folders
     
     if not datasets_folders:
-        print(f"WARNING: No dataset folders found in {out_path}.")
+        print(f"WARNING: No valid dataset partition folders found in {out_path}.")
         return
 
     for ds_path in datasets_folders:
@@ -168,7 +173,7 @@ def main():
                 print(f"        {'BASE':>10} | {'SMOGN':>10} | {'DIFFERENCE':>12}")
                 print(f" F1:    {b_f1:10.4f} | {s_f1:10.4f} | {(s_f1 - b_f1):+12.4f}")
                 print(f" SERA:  {b_sera:10.4f} | {s_sera:10.4f} | {(s_sera - b_sera):+12.4f}")
-                print(f" R²:    {b_r2:10.4f} | {s_r2:10.4f} | {(s_r2 - b_r2):+12.4f}")
+                print(f" R2:    {b_r2:10.4f} | {s_r2:10.4f} | {(s_r2 - b_r2):+12.4f}")
                 print(f" MAE:   {b_mae:10.4f} | {s_mae:10.4f} | {(s_mae - b_mae):+12.4f}")
                 print(f" MSE:   {b_mse:10.4f} | {s_mse:10.4f} | {(s_mse - b_mse):+12.4f}")
                 print(f" MAPE:  {b_mape:10.4f} | {s_mape:10.4f} | {(s_mape - b_mape):+12.4f}")

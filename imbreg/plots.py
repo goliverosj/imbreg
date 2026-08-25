@@ -75,7 +75,7 @@ def plot_target_distribution(df, target_col="y", phi_ctrl=None, thr_rel=0.5, plo
             color='black', 
             linestyle='--', 
             linewidth=2,
-            label=r'Relevance \phi(y)'
+            label=r'Relevance $\phi(y)$'
         )
         
         # Add threshold line

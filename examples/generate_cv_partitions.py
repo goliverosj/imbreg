@@ -105,19 +105,39 @@ def _select_datasets(ds_names: list[str], ds_n) -> tuple[list[str], str]:
 
     ds_n can be:
       "all"        -> all datasets
-      int          -> single 1-based index
-      list[int]    -> list of 1-based indices
+      str          -> single dataset by name (e.g., 'ser.dat' or 'ser')
+      int          -> single 1-based index (e.g., 3)
+      list[int]    -> list of 1-based indices (e.g., [1, 4, 7])
+      list[str]    -> list of dataset names (e.g., ['ser.dat', 'aba.dat'])
     """
-    if isinstance(ds_n, str) and ds_n.lower() == "all":
-        return ds_names, "all_datasets"
+    if isinstance(ds_n, str):
+        if ds_n.lower() == "all":
+            return ds_names, "all_datasets"
+        # Match by filename or stem
+        matched = [nm for nm in ds_names if nm.lower() == ds_n.lower() or Path(nm).stem.lower() == ds_n.lower()]
+        if matched:
+            return [matched[0]], Path(matched[0]).stem
+        raise ValueError(f"Dataset '{ds_n}' not found in available datasets: {ds_names}")
 
     if isinstance(ds_n, int):
         indices = [ds_n]
     elif isinstance(ds_n, (list, tuple)):
+        if all(isinstance(x, str) for x in ds_n):
+            matched = []
+            for item in ds_n:
+                m = [nm for nm in ds_names if nm.lower() == item.lower() or Path(nm).stem.lower() == item.lower()]
+                if m:
+                    matched.append(m[0])
+                else:
+                    print(f"Warning: dataset '{item}' not found; skipping.")
+            if not matched:
+                raise ValueError(f"None of the specified datasets {ds_n} were found.")
+            tag = Path(matched[0]).stem if len(matched) == 1 else f"subset_n{len(matched)}"
+            return matched, tag
         indices = list(ds_n)
     else:
         raise TypeError(
-            f"ds_n must be 'all', an int, or a list of ints; got {type(ds_n).__name__}."
+            f"ds_n must be 'all', a dataset name/list of names, an int, or a list of ints; got {type(ds_n).__name__}."
         )
 
     n = len(ds_names)

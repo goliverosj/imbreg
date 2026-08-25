@@ -52,7 +52,7 @@ def read_dataset(name, location="", infer_categoricals=True, max_levels=5, max_d
     ValueError
         If no data lines are found.
     """
-    path = Path(".") / location / name
+    path = (Path(location) / name) if location else Path(name)
     
     is_csv = path.suffix.lower() == '.csv'
 
@@ -177,7 +177,7 @@ def write_dataset(df, file_path, template_path=None, na_symbol="<null>", sep=","
     for _, row in out.iterrows():
         vals = []
         for v in row:
-            if pd.isna(v) if not isinstance(v, str) else v in ("nan", "None", "<NA>"):
+            if pd.isna(v) or (isinstance(v, str) and v.strip() in ("nan", "None", "<NA>", "?", "<null>")):
                 vals.append(na_symbol)
             elif isinstance(v, float):
                 # No scientific notation, replace decimal separator if needed

@@ -285,9 +285,9 @@ def utility_f1_score(y_true, y_pred, phi_ctrl, thr_rel=0.8, beta=1.0, use_util=T
         f1 = ((beta**2 + 1) * precision * recall) / ((beta**2 * precision) + recall)
 
     return {
-        "precision": precision,
-        "recall": recall,
-        f"f{int(beta)}_score": f1
+        "precision": float(precision),
+        "recall": float(recall),
+        f"f{int(beta)}_score": float(f1)
     }
 
 def sera_score(y_true, y_pred, phi_true, tloss=0.01):
@@ -341,4 +341,4 @@ def sera_score(y_true, y_pred, phi_true, tloss=0.01):
     else:
         sera_area = np.trapz(errors_at_t, thresholds)
         
-    return sera_area
+    return float(sera_area)

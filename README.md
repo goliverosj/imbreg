@@ -123,7 +123,7 @@ imbreg/
 
 ### Datasets
 
-A sample dataset (`Datasets/servo/`) is included for quick testing. Additional regression datasets can be downloaded from [KEEL](https://sci2s.ugr.es/keel/category.php?cat=reg).
+Sample datasets (including `Datasets/ser.dat`) are included for quick testing. Additional regression datasets can be downloaded from [KEEL](https://sci2s.ugr.es/keel/category.php?cat=reg).
 
 ### Folder Architecture for Experiments
 

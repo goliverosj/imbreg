@@ -40,3 +40,12 @@ def test_train_xgb(dummy_data):
     preds = predict_model(model, X)
     assert preds.ndim == 1
     assert preds.shape == (100,)
+
+def test_imbreg_top_level_exports():
+    import imbreg
+    assert hasattr(imbreg, "train_random_forest")
+    assert hasattr(imbreg, "train_extra_trees")
+    assert hasattr(imbreg, "train_xgboost")
+    assert hasattr(imbreg, "predict_model")
+    assert "train_random_forest" in imbreg.__all__
+    assert imbreg.__version__ == "0.1.3"

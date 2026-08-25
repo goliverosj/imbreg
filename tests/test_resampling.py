@@ -48,3 +48,27 @@ def test_smogn_regress_core(dummy_imbalanced_data):
     assert "y" in df_res.columns
     # Due to SMOTE/SMOGN upsampling, resulting df is usually larger
     assert len(df_res) > 0
+
+def test_smogn_regress_manual_control_pts_and_c_perc(dummy_imbalanced_data):
+    df = dummy_imbalanced_data
+    
+    # 2D control points
+    pts = np.array([
+        [float(df["y"].min()), 0.0, 0.0],
+        [15.0, 0.0, 0.0],
+        [float(df["y"].max()), 1.0, 0.0]
+    ])
+    
+    # Run with manual control_pts and tuple c_perc
+    df_res = smogn_regress(
+        df=df,
+        target_col="y",
+        method="range",
+        control_pts=pts,
+        thr_rel=0.8,
+        k=2,
+        c_perc="balance",
+        seed=42
+    )
+    assert isinstance(df_res, pd.DataFrame)
+    assert len(df_res) > 0

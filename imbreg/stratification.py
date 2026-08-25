@@ -302,9 +302,9 @@ def cv_partitions(
     ds = encode_categoricals(ds, target_col="y", drop_first=True)
 
     base = Path(ds_name).stem
-    out_root = Path(os.getcwd()) / out_dir / base
+    out_root = (Path(out_dir) / base) if not Path(out_dir).is_absolute() else (Path(out_dir) / base)
     out_root.mkdir(parents=True, exist_ok=True)
-    template_file = Path(os.getcwd()) / ds_location / ds_name
+    template_file = (Path(ds_location) / ds_name) if ds_location else Path(ds_name)
 
     # ── Dataset-level gates ───────────────────────────────────────────────────
     predictors_all = ds.drop(columns=["y"])

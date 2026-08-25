@@ -23,6 +23,12 @@ Data I/O
 
 from .stratification import phi_control, phi, cv_partitions, make_folds
 from .resampling import smogn_regress, safe_smogn_regress
+from .models import (
+    train_random_forest,
+    train_extra_trees,
+    train_xgboost,
+    predict_model,
+)
 from .data_loader import (
     read_dataset,
     write_dataset,
@@ -41,7 +47,7 @@ from .plots import (
 from .metrics import utility_f1_score, sera_score
 from .validation import evaluate_folds, export_experiment_summaries, evaluate_predictions_from_files
 
-__version__ = "0.1.0"
+__version__ = "0.1.3"
 
 __all__ = [
     # Phi relevance
@@ -53,10 +59,12 @@ __all__ = [
     # CV partitioning
     "cv_partitions",
     "make_folds",
-    # Data I/O
+    # Models
+    "train_random_forest",
     "train_extra_trees",
     "train_xgboost",
     "predict_model",
+    # Data I/O
     "read_dataset",
     "write_dataset",
     "get_percentages",

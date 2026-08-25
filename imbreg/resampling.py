@@ -76,15 +76,7 @@ def smogn_regress(
 
     # ── Build phi relevance control ────────────────────────────────────────────
     if phi_ctrl is None:
-        if control_pts is not None:
-            phi_ctrl = {
-                "method":      method,
-                "extr_type":   "both",
-                "npts":        len(np.asarray(control_pts)) // 3,
-                "control_pts": np.asarray(control_pts, dtype=float).reshape(-1, 3),
-            }
-        else:
-            phi_ctrl = phi_control(y, method=method)
+        phi_ctrl = phi_control(y, method=method, control_pts=control_pts)
 
     # ── Evaluate phi on sorted y ──────────────────────────────────────────────
     sort_order = np.argsort(y)          # positions in dat that sort y ascending
@@ -119,12 +111,12 @@ def smogn_regress(
     # ── Parse C.perc ──────────────────────────────────────────────────────────
     bump_sizes = np.array([len(obs_ind[i]) for i in range(nbump)], dtype=float)
 
-    if isinstance(c_perc, list):
+    if isinstance(c_perc, (list, tuple, np.ndarray)):
         if len(c_perc) != nbump:
             raise ValueError(
                 f"c_perc list length ({len(c_perc)}) must equal number of bumps ({nbump})."
             )
-        c_perc_list = c_perc
+        c_perc_list = list(c_perc)
     elif c_perc == "balance":
         B = round(len(dat) / nbump)
         c_perc_list = [B / bump_sizes[i] for i in range(nbump)]

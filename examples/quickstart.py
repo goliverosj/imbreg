@@ -59,8 +59,10 @@ df_resampled = smogn_regress(
     df, target_col="y", phi_ctrl=phi_ctrl,
     thr_rel=0.8, k=5, seed=42
 )
+relevance_resampled = phi(df_resampled["y"].values, phi_ctrl)
+n_rare_resampled = int(np.sum(relevance_resampled >= 0.8))
 print(f"Resampled dataset: {len(df_resampled)} rows "
-      f"(+{len(df_resampled) - len(df)} synthetic)")
+      f"(balanced: {n_rare_resampled} rare / {len(df_resampled) - n_rare_resampled} normal)")
 
 # ══════════════════════════════════════════════════════════════════════════════
 # 4. Simulate predictions and evaluate with utility metrics
@@ -81,4 +83,4 @@ phi_true = phi(y_true, phi_ctrl)
 sera = sera_score(y_true, y_pred, phi_true)
 print(f"  SERA:      {sera:.4f}")
 
-print("\n✅ Quickstart completed successfully!")
+print("\n[OK] Quickstart completed successfully!")

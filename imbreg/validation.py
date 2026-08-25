@@ -41,9 +41,12 @@ def get_fold_paths(output_dir, dataset, rep, fold, use_imputation=False, use_smo
     # Helper to find file across formats
     def find_file(base_name):
         for ext in [".dat", ".csv", ".arff"]:
-            candidate = os.path.join(output_dir, dataset, base_name + ext)
-            if os.path.exists(candidate):
-                return candidate
+            candidate1 = os.path.join(output_dir, dataset, base_name + ext)
+            if os.path.exists(candidate1):
+                return candidate1
+            candidate2 = os.path.join(output_dir, base_name + ext)
+            if os.path.exists(candidate2):
+                return candidate2
         # Fallback to .dat if nothing found to allow downstream error handling
         return os.path.join(output_dir, dataset, base_name + ".dat")
 
@@ -62,9 +65,10 @@ def export_experiment_summaries(dataset_results, output_dir, dataset_name, write
     
     Parameters
     ----------
-    dataset_results : list of dict
-        A list of dictionaries containing the averaged metrics per model and configuration.
-        Expected keys: 'Model', 'Type', 'F1', 'SERA', 'R2', 'MAE', 'MSE', 'MAPE'.
+    dataset_results : list of dict or dict
+        A list of dictionaries containing the averaged metrics per model and configuration
+        (Expected keys: 'Model', 'Type', 'F1', 'SERA', 'R2', 'MAE', 'MSE', 'MAPE'),
+        or a dictionary of fold metric lists.
     output_dir : str or Path
         The output directory where the dataset folder is located.
     dataset_name : str
@@ -75,12 +79,15 @@ def export_experiment_summaries(dataset_results, output_dir, dataset_name, write
         Whether to generate the formatted summary TXT file.
     use_imputation : bool or None, default=None
         If provided, adds a note to the TXT and a column to the CSV indicating if imputation was used.
+    flat_output : bool, default=False
+        If True, writes directly to output_dir without creating a dataset_name subdirectory.
     """
     if not dataset_results:
         print(f"WARNING: No results to export for {dataset_name}.")
         return
 
     import pandas as pd
+    import numpy as np
     from pathlib import Path
     
     if flat_output:
@@ -90,10 +97,18 @@ def export_experiment_summaries(dataset_results, output_dir, dataset_name, write
         
     ds_path.mkdir(parents=True, exist_ok=True)
     
-    df_res = pd.DataFrame(dataset_results)
+    if isinstance(dataset_results, dict):
+        rows = []
+        for k, vals in dataset_results.items():
+            if isinstance(vals, list) and vals:
+                rows.append({"Metric": k, "Mean": float(np.mean(vals)), "Std": float(np.std(vals))})
+        df_res = pd.DataFrame(rows) if rows else pd.DataFrame([dataset_results])
+    else:
+        df_res = pd.DataFrame(dataset_results)
     
-    if use_imputation is not None:
-        df_res.insert(2, "Imputation", use_imputation)
+    if use_imputation is not None and "Imputation" not in df_res.columns:
+        insert_idx = 2 if len(df_res.columns) >= 2 else len(df_res.columns)
+        df_res.insert(insert_idx, "Imputation", use_imputation)
         
     csv_path = ds_path / f"summary_{dataset_name}.csv"
     txt_path = ds_path / f"summary_{dataset_name}.txt"
@@ -117,25 +132,29 @@ def export_experiment_summaries(dataset_results, output_dir, dataset_name, write
                 f.write(f"Requires Data Imputation: {'Yes' if use_imputation else 'No'}\n")
             f.write("\n")
             
-            # Group by model to print side-by-side
-            models = df_res["Model"].unique()
-            for model_type in models:
-                df_model = df_res[df_res["Model"] == model_type]
-                if df_model.empty or len(df_model) < 2:
-                    continue
+            if "Model" in df_res.columns and "Type" in df_res.columns:
+                # Group by model to print side-by-side
+                models = df_res["Model"].unique()
+                for model_type in models:
+                    df_model = df_res[df_res["Model"] == model_type]
+                    if df_model.empty or len(df_model) < 2:
+                        continue
+                        
+                    b_rows = df_model[df_model["Type"] == "Base"]
+                    s_rows = df_model[df_model["Type"] == "SMOGN"]
+                    if b_rows.empty or s_rows.empty:
+                        continue
+                    b = b_rows.iloc[0]
+                    s = s_rows.iloc[0]
                     
-                b = df_model[df_model["Type"] == "Base"].iloc[0]
-                s = df_model[df_model["Type"] == "SMOGN"].iloc[0]
-                
-                f.write(f"======== MODEL: {model_type} ========\n")
-                f.write(f"        {'BASE':>10} | {'SMOGN':>10} | {'DIFFERENCE':>12}\n")
-                f.write(f" F1:    {b['F1']:10.4f} | {s['F1']:10.4f} | {(s['F1'] - b['F1']):+12.4f}\n")
-                f.write(f" SERA:  {b['SERA']:10.4f} | {s['SERA']:10.4f} | {(s['SERA'] - b['SERA']):+12.4f}\n")
-                f.write(f" R²:    {b['R2']:10.4f} | {s['R2']:10.4f} | {(s['R2'] - b['R2']):+12.4f}\n")
-                f.write(f" MAE:   {b['MAE']:10.4f} | {s['MAE']:10.4f} | {(s['MAE'] - b['MAE']):+12.4f}\n")
-                f.write(f" MSE:   {b['MSE']:10.4f} | {s['MSE']:10.4f} | {(s['MSE'] - b['MSE']):+12.4f}\n")
-                f.write(f" MAPE:  {b['MAPE']:10.4f} | {s['MAPE']:10.4f} | {(s['MAPE'] - b['MAPE']):+12.4f}\n")
-                f.write("-" * 54 + "\n\n")
+                    f.write(f"======== MODEL: {model_type} ========\n")
+                    f.write(f"        {'BASE':>10} | {'SMOGN':>10} | {'DIFFERENCE':>12}\n")
+                    for m in ["F1", "SERA", "R2", "MAE", "MSE", "MAPE"]:
+                        if m in b and m in s:
+                            f.write(f" {m+':':<6} {b[m]:10.4f} | {s[m]:10.4f} | {(s[m] - b[m]):+12.4f}\n")
+                    f.write("-" * 54 + "\n\n")
+            else:
+                f.write(df_res.to_string(index=False) + "\n\n")
                 
         generated_files.append(txt_path.name)
         
